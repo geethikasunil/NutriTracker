@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}My dashboard — NutriTracker{% endblock %}
+{% block content %}
+<section class="dashboard-heading"><div><p class="eyebrow">YOUR NUTRITION OVERVIEW</p><h1>Hello, {{ user.name.split(' ')[0] }} <span>🌿</span></h1><p class="muted">A personal space for nutrition awareness and progress.</p></div><span class="pill">Member since {{ user.created_at.strftime('%b %Y') }}</span></section>
+<section class="stats-grid">
+  <article class="stat-card"><span class="stat-label">Saved assessments</span><strong>{{ user.assessments|length }}</strong><small>Latest 10 shown below</small></article>
+  <article class="stat-card"><span class="stat-label">Latest risk category</span><strong class="risk-{{ latest.risk_level|lower if latest else 'none' }}">{{ latest.risk_level if latest else '—' }}</strong><small>{{ latest.created_at.strftime('%d %b %Y') if latest else 'Run your first assessment' }}</small></article>
+  <article class="stat-card"><span class="stat-label">Diet preference</span><strong class="stat-word">{{ user.diet_type|title }}</strong><small>Update in your profile</small></article>
+</section>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">ASSESSMENT</p><h2>Deficiency risk check</h2></div><span class="panel-icon">✳</span></div>
+    <p class="muted small">Fill in what you know. Lab notes are optional and are stored as text; this demo does not clinically interpret lab values.</p>
+    <form id="riskForm" class="form-grid">
+      <div class="field full"><label for="symptoms">Symptoms</label><textarea id="symptoms" name="symptoms" required placeholder="e.g. fatigue, hair loss, dizziness — or none"></textarea></div>
+      <div class="field"><label for="diet_type">Dietary pattern</label><select id="diet_type" name="diet_type"><option value="balanced" {{ 'selected' if user.diet_type == 'balanced' else '' }}>Balanced / omnivore</option><option value="vegetarian" {{ 'selected' if user.diet_type == 'vegetarian' else '' }}>Vegetarian</option><option value="vegan" {{ 'selected' if user.diet_type == 'vegan' else '' }}>Vegan</option><option value="keto" {{ 'selected' if user.diet_type == 'keto' else '' }}>Keto / low carb</option></select></div>
+      <div class="field"><label for="fatigue_level">Fatigue level (1–10)</label><input id="fatigue_level" name="fatigue_level" type="number" min="1" max="10" value="5" required></div>
+      <div class="field"><label for="lifestyle">Lifestyle</label><select id="lifestyle" name="lifestyle"><option>Moderately active</option><option>Active</option><option>Sedentary</option></select></div>
+      <div class="field"><label for="lab_values">Optional lab notes</label><input id="lab_values" name="lab_values" type="text" placeholder="e.g. value and unit, if known"></div>
+      <div class="full"><button class="button button-full" type="submit" id="analyzeBtn">Run demo assessment →</button><p id="formError" class="form-error" role="alert"></p></div>
+    </form>
+    <div id="resultBox" class="result-box" hidden aria-live="polite">
+      <div class="result-top"><div><p class="eyebrow">YOUR RESULT</p><h3 id="resRisk"></h3></div><span class="pill">Demo result</span></div>
+      <p><strong>Potential risk areas</strong></p><ul id="resDeficiencies"></ul>
+      <p><strong>Food and lifestyle ideas</strong></p><ul id="resRecommendations"></ul>
+      <p class="explanation"><strong>Why this result appeared:</strong> <span id="resExplanation"></span></p>
+      <p class="disclaimer">This is not a diagnosis or calibrated probability. A low result does not rule out deficiency. Please seek professional advice for symptoms or lab interpretation.</p>
+    </div>
+  </section>
+  <aside class="side-stack">
+    <section class="panel">
+      <div class="panel-heading"><div><p class="eyebrow">PROFILE</p><h2>Your details</h2></div></div>
+      <form method="post" class="profile-form"><input type="hidden" name="form_type" value="profile">
+        <label for="age">Age</label><input id="age" name="age" type="number" min="1" max="120" value="{{ user.age or '' }}" placeholder="Age">
+        <label for="gender">Gender (optional)</label><select id="gender" name="gender"><option value="">Prefer not to say</option>{% for g in ['Female','Male','Non-binary','Other'] %}<option value="{{ g }}" {{ 'selected' if user.gender == g else '' }}>{{ g }}</option>{% endfor %}</select>
+        <label for="profile_diet">Diet preference</label><select id="profile_diet" name="diet_type">{% for v,l in [('balanced','Balanced / omnivore'),('vegetarian','Vegetarian'),('vegan','Vegan'),('keto','Keto / low carb')] %}<option value="{{ v }}" {{ 'selected' if user.diet_type == v else '' }}>{{ l }}</option>{% endfor %}</select>
+        <label for="budget">Food budget</label><select id="budget" name="budget">{% for v,l in [('low','Budget-conscious'),('moderate','Moderate'),('flexible','Flexible')] %}<option value="{{ v }}" {{ 'selected' if user.budget == v else '' }}>{{ l }}</option>{% endfor %}</select>
+        <button class="button button-full" type="submit">Save profile</button>
+      </form>
+    </section>
+    <section class="panel chat-panel"><p class="eyebrow">NUTRITION CHAT</p><h2>Ask a general question</h2><p class="muted small">A simple built-in information helper, not a medical professional.</p><div id="chatMessages" class="chat-messages"><div class="chat-bubble bot">Hi! Ask me about iron, B12, vitamin D, calcium or affordable meal ideas.</div></div><form id="chatForm" class="chat-form"><input id="chatInput" name="message" placeholder="Ask a nutrition question…" required><button aria-label="Send message" class="button" type="submit">Send</button></form></section>
+  </aside>
+</div>
+<section class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR RECORDS</p><h2>Assessment history</h2></div></div>
+{% if assessments %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>Symptoms entered</th><th>Risk</th><th>Diet</th></tr></thead><tbody>{% for a in assessments %}<tr><td>{{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}</td><td>{{ a.symptoms|truncate(70) }}</td><td><span class="risk-tag risk-{{ a.risk_level|lower }}">{{ a.risk_level }}</span></td><td>{{ a.diet_type|title }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">Your saved assessments will appear here after your first assessment.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const riskForm = document.getElementById('riskForm');
+riskForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const button = document.getElementById('analyzeBtn');
+  const error = document.getElementById('formError');
+  error.textContent = ''; button.disabled = true; button.textContent = 'Analyzing…';
+  try {
+    const response = await fetch('{{ url_for("predict") }}', {method:'POST', body:new FormData(riskForm)});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Assessment failed. Please try again.');
+    document.getElementById('resultBox').hidden = false;
+    const risk = document.getElementById('resRisk');
+    risk.textContent = data.risk_level + ' risk category';
+    risk.className = 'risk-' + data.risk_level.toLowerCase();
+    const fillList = (id, items) => { const ul = document.getElementById(id); ul.replaceChildren(); items.forEach(item => { const li = document.createElement('li'); li.textContent = item; ul.appendChild(li); }); };
+    fillList('resDeficiencies', data.deficiencies);
+    fillList('resRecommendations', data.recommendations);
+    document.getElementById('resExplanation').textContent = data.explanation;
+    document.getElementById('resultBox').scrollIntoView({behavior:'smooth', block:'start'});
+  } catch (err) { error.textContent = err.message; }
+  finally { button.disabled = false; button.textContent = 'Run demo assessment →'; }
+});
+document.getElementById('chatForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('chatInput'); const message = input.value.trim(); if (!message) return;
+  const area = document.getElementById('chatMessages');
+  const userBubble = document.createElement('div'); userBubble.className='chat-bubble user'; userBubble.textContent=message; area.appendChild(userBubble); input.value='';
+  try {
+    const body = new FormData(); body.append('message', message);
+    const response = await fetch('{{ url_for("chat") }}', {method:'POST', body});
+    const data = await response.json();
+    const botBubble = document.createElement('div'); botBubble.className='chat-bubble bot'; botBubble.textContent=data.reply || data.error || 'Please try again.'; area.appendChild(botBubble);
+  } catch { const b=document.createElement('div'); b.className='chat-bubble bot'; b.textContent='Unable to connect. Please try again.'; area.appendChild(b); }
+  area.scrollTop=area.scrollHeight;
+});
+</script>
+{% endblock %}

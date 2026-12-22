@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}NutriTracker — Nutrition awareness{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow"><span class="dot"></span> PERSONALIZED NUTRITION, MADE CLEAR</div>
+  <h1>Understand your nutrition.<br><span>Take the next step.</span></h1>
+  <p>Explore early nutrient-deficiency risk indicators, practical food guidance and your nutrition history in one place.</p>
+  <div class="hero-actions">
+    <a class="button" href="{{ url_for('signup') }}">Get Started <span aria-hidden="true">→</span></a>
+    <a class="button button-light" href="{{ url_for('login') }}">I already have an account</a>
+  </div>
+  <p class="hero-note">Private account · Personal dashboard · Explainable demo assessment</p>
+</section>
+<section class="feature-grid">
+  <article class="feature-card"><div class="feature-icon">◎</div><h3>Risk awareness</h3><p>Enter symptoms, diet and lifestyle information to see an illustrative Low, Moderate or High risk category.</p></article>
+  <article class="feature-card"><div class="feature-icon">✳</div><h3>Practical food ideas</h3><p>Get approachable food suggestions designed around balanced nutrition and affordability.</p></article>
+  <article class="feature-card"><div class="feature-icon">↗</div><h3>Track your progress</h3><p>Review previous assessments and keep your profile and nutrition history together.</p></article>
+</section>
+<section class="callout">
+  <div><p class="eyebrow">BUILT FOR PREVENTIVE AWARENESS</p><h2>More context than a calorie counter.</h2><p>NutriTracker brings symptoms, dietary habits, lifestyle and optional lab notes into a single learning-focused workflow.</p></div>
+  <a class="button" href="{{ url_for('signup') }}">Create your account</a>
+</section>
+<div class="disclaimer">Important: this project currently uses a transparent rule-based demonstration, not a clinically validated or trained ML model. It cannot diagnose a deficiency or interpret lab results. Seek professional advice for medical concerns.</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'signup' else 'Log in' }} — NutriTracker{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <p class="eyebrow">YOUR PERSONAL NUTRITION SPACE</p>
+    <h1>{{ 'Start with the basics.' if mode == 'signup' else 'Welcome back.' }}</h1>
+    <p>{{ 'Create an account to save assessments, build your profile and follow your progress.' if mode == 'signup' else 'Log in to view your dashboard, assessment history and personalized food suggestions.' }}</p>
+    <ul class="check-list"><li>Secure password hashing</li><li>Personal assessment history</li><li>Nutrition suggestions in one dashboard</li></ul>
+  </div>
+  <div class="auth-card">
+    <div class="tabs"><a class="{{ 'active' if mode == 'login' else '' }}" href="{{ url_for('login') }}">Log in</a><a class="{{ 'active' if mode == 'signup' else '' }}" href="{{ url_for('signup') }}">Sign up</a></div>
+    <h2>{{ 'Sign in to NutriTracker' if mode == 'login' else 'Create your account' }}</h2>
+    <p class="muted">{{ 'Enter your account details below.' if mode == 'login' else 'It takes less than a minute to get started.' }}</p>
+    <form method="post">
+      {% if mode == 'signup' %}
+      <label for="name">Full name</label><input id="name" name="name" type="text" autocomplete="name" required maxlength="100" placeholder="Your name">
+      {% endif %}
+      <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" minlength="{{ 8 if mode == 'signup' else 1 }}" required placeholder="{{ 'At least 8 characters' if mode == 'signup' else 'Your password' }}">
+      <button class="button button-full" type="submit">{{ 'Create account' if mode == 'signup' else 'Log in' }} <span>→</span></button>
+    </form>
+    <p class="auth-switch">{% if mode == 'login' %}New to NutriTracker? <a href="{{ url_for('signup') }}">Create an account</a>{% else %}Already registered? <a href="{{ url_for('login') }}">Log in</a>{% endif %}</p>
+  </div>
+</section>
+{% endblock %}

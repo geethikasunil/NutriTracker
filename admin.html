@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Admin panel — NutriTracker{% endblock %}
+{% block content %}
+<section class="dashboard-heading"><div><p class="eyebrow">SYSTEM ADMINISTRATION</p><h1>Admin overview</h1><p class="muted">Manage account roles and monitor high-level application activity.</p></div><span class="pill">Restricted access</span></section>
+<section class="stats-grid">
+  <article class="stat-card"><span class="stat-label">Registered accounts</span><strong>{{ stats.users }}</strong><small>All account roles</small></article>
+  <article class="stat-card"><span class="stat-label">Saved assessments</span><strong>{{ stats.assessments }}</strong><small>All users</small></article>
+  <article class="stat-card"><span class="stat-label">High demo-risk results</span><strong class="risk-high">{{ stats.high }}</strong><small>Not a clinical finding</small></article>
+</section>
+<section class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">ACCOUNTS</p><h2>User management</h2></div></div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Update role</th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td><span class="risk-tag">{{ u.role }}</span></td><td>{{ u.created_at.strftime('%d %b %Y') }}</td><td>{% if u.id != session.get('user_id') %}<form class="role-form" method="post" action="{{ url_for('change_role', user_id=u.id) }}"><select name="role" aria-label="Role for {{ u.email }}"><option value="user" {{ 'selected' if u.role == 'user' else '' }}>User</option><option value="admin" {{ 'selected' if u.role == 'admin' else '' }}>Admin</option></select><button class="button button-small" type="submit">Save</button></form>{% else %}<span class="muted small">Current account</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Latest assessments</h2></div></div>
+{% if assessments %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>User</th><th>Symptoms</th><th>Risk</th></tr></thead><tbody>{% for a in assessments %}<tr><td>{{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}</td><td>{{ a.user.name }}</td><td>{{ a.symptoms|truncate(60) }}</td><td><span class="risk-tag risk-{{ a.risk_level|lower }}">{{ a.risk_level }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="muted">No assessments have been submitted yet.</p>{% endif %}
+</section>
+<p class="disclaimer">Admin view intentionally shows account and activity summaries only. Avoid using this prototype for clinical decisions or storing unnecessary sensitive health information.</p>
+{% endblock %}
